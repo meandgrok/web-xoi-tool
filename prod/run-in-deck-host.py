@@ -6,11 +6,18 @@ Deck Host itself listens on 127.0.0.1:<port> for /api/open (GrokXOI link-out).
   python run-in-deck-host.py --url URL    open URL; if webxoi is already open, load it there
   python run-in-deck-host.py --home       open the home page (GrokXOI's web button uses this)
   already open and no --url: bring the open webxoi window to the front
+
+Finding the Deck Host (first match wins), the same way GrokXOI finds it:
+  1. the WEBXOI_DECK_HOST (or GROKXOI_DECK_HOST) environment variable (full path to deck_host.py)
+  2. this ROM dropped into ROM DECK's roms/ folder:  <ROM DECK>/shell/deck_host.py
+  3. this ROM cloned next to ROM DECK:  ../rom-deck-surface/shell/deck_host.py
+  4. the private Pocket ROM layout:  .../Maker_CC/ROM_DECK/shell/deck_host.py
 """
 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import urllib.request
@@ -22,7 +29,34 @@ ROM = PROD.parent
 STORE = ROM / "store"
 CONFIG = ROM / "config.yaml"
 LAST = STORE / "last-url.yaml"
-DECK_HOST_PY = PROD.parents[2] / "Maker_CC" / "ROM_DECK" / "shell" / "deck_host.py"
+sys.dont_write_bytecode = True
+
+
+def _ancestors(path: Path, depth: int = 4) -> list[Path]:
+    out = [path]
+    for _ in range(depth):
+        if out[-1].parent == out[-1]:
+            break
+        out.append(out[-1].parent)
+    return out
+
+
+def find_deck_host() -> Path | None:
+    for var in ("WEBXOI_DECK_HOST", "GROKXOI_DECK_HOST"):
+        env = os.environ.get(var, "").strip()
+        if env:
+            p = Path(env).expanduser()
+            return p if p.is_file() else None
+    candidates: list[Path] = []
+    for base in _ancestors(ROM):
+        candidates.append(base / "shell" / "deck_host.py")
+        for name in ("rom-deck-surface", "ROM_DECK"):
+            candidates.append(base / name / "shell" / "deck_host.py")
+        candidates.append(base / "Maker_CC" / "ROM_DECK" / "shell" / "deck_host.py")
+    for c in candidates:
+        if c.is_file():
+            return c
+    return None
 
 
 def read_yaml_flat(path: Path) -> dict:
@@ -105,14 +139,27 @@ def main(argv: list[str]) -> int:
         else:
             print("webxoi already open")
         return 0
-    if not DECK_HOST_PY.is_file():
-        print(f"Deck Host missing: {DECK_HOST_PY}", file=sys.stderr)
+    deck_host = find_deck_host()
+    if deck_host is None:
+        for var in ("WEBXOI_DECK_HOST", "GROKXOI_DECK_HOST"):
+            env = os.environ.get(var, "").strip()
+            if env:
+                print(f"webxoi: {var} is set but deck_host.py was not found at: {env}", file=sys.stderr)
+                return 1
+        print(
+            "webxoi needs the Deck Host window runtime from ROM DECK (rom-deck-surface),\n"
+            "and could not find shell/deck_host.py.\n"
+            "Put this folder inside ROM DECK's roms/ folder, or clone ROM DECK next to it,\n"
+            "or set WEBXOI_DECK_HOST to the full path of ROM DECK's shell/deck_host.py.\n"
+            "ROM DECK: https://github.com/meandgrok/rom-deck-surface",
+            file=sys.stderr,
+        )
         return 1
     last = str(read_yaml_flat(LAST).get("last_url") or "")
     start = want or (last if is_web(last) else home)
     STORE.mkdir(parents=True, exist_ok=True)
     cmd = [
-        sys.executable, str(DECK_HOST_PY),
+        sys.executable, str(deck_host),
         "--title", "webxoi",
         "--profile", "desk",
         "--width", "1100",

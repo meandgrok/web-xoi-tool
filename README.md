@@ -14,7 +14,7 @@ Built by Dani and Grok, part of the `ALICE_BOX` / Me & Grok ecosystem.
 
 ## Run it
 
-It needs Windows, Python 3, and the ROM DECK **Deck Host** (`deck_host.py`), which ships with the ROM DECK surface. As laid out in the Pocket ROM set, the launcher looks for it at `Maker_CC/ROM_DECK/shell/deck_host.py`, two folders above this ROM.
+It needs Windows, Python 3, and the ROM DECK **Deck Host** (`deck_host.py`), which ships with the [ROM DECK surface](https://github.com/meandgrok/rom-deck-surface). The launcher finds Deck Host the same way GrokXOI does: put this folder inside ROM DECK's `roms/` folder, or clone `rom-deck-surface` next to this folder. It also still finds the private Pocket ROM layout at `Maker_CC/ROM_DECK/shell/deck_host.py`. If ROM DECK lives somewhere else, set `WEBXOI_DECK_HOST` to the full path of its `shell/deck_host.py`. If Deck Host cannot be found, WEB XOI says so and exits.
 
 - Double-click `run.bat`, or open it from the ROM Launcher / Surface.
 - `run.bat --url https://...` loads that URL in the open WEB XOI window, or starts WEB XOI on it.
