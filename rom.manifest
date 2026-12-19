@@ -1,0 +1,13 @@
+{
+    "title": "webxoi",
+    "sku": "emme.wxo",
+    "id": "emme-wxo",
+    "profile": "desk",
+    "width": 1100,
+    "height": 820,
+    "debug": false,
+    "run_script": "prod\\run-in-deck-host.py",
+    "description": "A tiny browser in a Deck Host window: URL bar, back, forward, reload, home. GrokXOI's launch window.",
+    "window": "external",
+    "ping_port": 43363
+}

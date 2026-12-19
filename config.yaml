@@ -1,0 +1,6 @@
+# webxoi (emme.wxo) settings
+home: "https://www.google.com/"
+# {q} is replaced by the typed text when it is not a URL
+search: "https://www.google.com/search?q={q}"
+# 127.0.0.1 port Deck Host listens on for /api/open (GrokXOI sends off-site links here)
+port: 43363
